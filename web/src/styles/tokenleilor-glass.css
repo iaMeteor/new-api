@@ -1,0 +1,659 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+/*
+ * Tokenleilor visual layer
+ *
+ * This stylesheet intentionally loads after the upstream theme and preset
+ * files. It does not replace their semantic color variables. Instead, it
+ * turns those colors into a consistent blue-led iOS glass material system,
+ * while explicit user-selected presets remain functional.
+ */
+body[data-tokenleilor-ui] {
+  --tokenleilor-blue: #2563eb;
+  --tokenleilor-cyan: #13c8c2;
+  --tokenleilor-deep-blue: #071b3d;
+  --tokenleilor-glass: color-mix(in srgb, var(--card) 82%, transparent);
+  --tokenleilor-glass-strong: color-mix(
+    in srgb,
+    var(--popover) 90%,
+    transparent
+  );
+  --tokenleilor-glass-soft: color-mix(
+    in srgb,
+    var(--background) 68%,
+    transparent
+  );
+  --tokenleilor-specular: color-mix(in srgb, white 58%, var(--border));
+  --tokenleilor-hairline: color-mix(
+    in srgb,
+    var(--foreground) 12%,
+    transparent
+  );
+  --tokenleilor-shadow:
+    0 24px 70px -38px color-mix(in srgb, var(--primary) 38%, transparent),
+    0 12px 32px -22px rgb(15 23 42 / 28%),
+    inset 0 1px 0 color-mix(in srgb, white 65%, transparent);
+  --tokenleilor-shadow-soft:
+    0 16px 44px -30px color-mix(in srgb, var(--primary) 34%, transparent),
+    0 8px 20px -18px rgb(15 23 42 / 24%),
+    inset 0 1px 0 color-mix(in srgb, white 54%, transparent);
+
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      64rem 50rem at -8% -8%,
+      color-mix(in srgb, var(--tokenleilor-blue) 20%, transparent),
+      transparent 64%
+    ),
+    radial-gradient(
+      56rem 42rem at 108% 4%,
+      color-mix(in srgb, var(--tokenleilor-cyan) 15%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      54rem 38rem at 54% 112%,
+      color-mix(in srgb, var(--primary) 10%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--background) 96%, white),
+      var(--background)
+    );
+  background-attachment: fixed;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Segoe UI', 'PingFang SC', 'PingFang TC', 'Noto Sans CJK SC',
+    'Microsoft YaHei', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+.dark body[data-tokenleilor-ui] {
+  --tokenleilor-glass: color-mix(in srgb, var(--card) 74%, transparent);
+  --tokenleilor-glass-strong: color-mix(
+    in srgb,
+    var(--popover) 84%,
+    transparent
+  );
+  --tokenleilor-glass-soft: color-mix(
+    in srgb,
+    var(--background) 62%,
+    transparent
+  );
+  --tokenleilor-specular: color-mix(in srgb, white 17%, var(--border));
+  --tokenleilor-hairline: color-mix(in srgb, white 13%, transparent);
+  --tokenleilor-shadow:
+    0 30px 86px -42px color-mix(in srgb, var(--primary) 48%, transparent),
+    0 18px 48px -30px rgb(0 0 0 / 74%),
+    inset 0 1px 0 color-mix(in srgb, white 17%, transparent);
+  --tokenleilor-shadow-soft:
+    0 20px 54px -38px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 10px 28px -22px rgb(0 0 0 / 66%),
+    inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+
+  background-image:
+    radial-gradient(
+      68rem 52rem at -10% -12%,
+      color-mix(in srgb, var(--tokenleilor-blue) 30%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      60rem 46rem at 110% -2%,
+      color-mix(in srgb, var(--tokenleilor-cyan) 18%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      54rem 42rem at 52% 114%,
+      color-mix(in srgb, var(--primary) 16%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--background) 92%, var(--tokenleilor-deep-blue)),
+      var(--background)
+    );
+}
+
+body[data-tokenleilor-ui] #root {
+  isolation: isolate;
+  min-height: 100svh;
+}
+
+body[data-tokenleilor-ui] .tokenleilor-public-shell,
+body[data-tokenleilor-ui] .tokenleilor-auth-shell,
+body[data-tokenleilor-ui] .tokenleilor-app-shell,
+body[data-tokenleilor-ui] [data-slot='sidebar-inset'] {
+  background-color: transparent;
+}
+
+body[data-tokenleilor-ui] h1,
+body[data-tokenleilor-ui] h2,
+body[data-tokenleilor-ui] h3,
+body[data-tokenleilor-ui] [data-slot='card-title'],
+body[data-tokenleilor-ui] [data-slot='dialog-title'] {
+  letter-spacing: -0.025em;
+}
+
+/* Public navigation */
+body[data-tokenleilor-ui] .tokenleilor-public-header > div {
+  padding-top: 0.75rem;
+}
+
+body[data-tokenleilor-ui] .tokenleilor-public-header nav {
+  min-height: 3.5rem;
+  padding-inline: 0.8rem;
+  border: 1px solid var(--tokenleilor-specular);
+  border-radius: 1.35rem;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, white 12%, transparent),
+      transparent 52%
+    ),
+    var(--tokenleilor-glass-soft);
+  box-shadow: var(--tokenleilor-shadow-soft);
+}
+
+body[data-tokenleilor-ui]
+  .tokenleilor-public-header
+  nav
+  > div
+  > a:not([aria-disabled='true']) {
+  position: relative;
+}
+
+body[data-tokenleilor-ui]
+  .tokenleilor-public-header
+  nav
+  > div
+  > a:not([aria-disabled='true'])::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.1rem;
+  left: 0.75rem;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--primary) 76%, var(--tokenleilor-cyan)),
+    transparent
+  );
+  content: '';
+  opacity: 0;
+  transform: scaleX(0.55);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+body[data-tokenleilor-ui]
+  .tokenleilor-public-header
+  nav
+  > div
+  > a:not([aria-disabled='true']):hover::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-mobile-nav {
+  background:
+    radial-gradient(
+      44rem 34rem at 10% 0%,
+      color-mix(in srgb, var(--primary) 18%, transparent),
+      transparent 64%
+    ),
+    var(--tokenleilor-glass-strong);
+}
+
+/* Homepage signature */
+body[data-tokenleilor-ui] .tokenleilor-hero {
+  min-height: min(58rem, 100svh);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 62% 54% at 18% 14%,
+      color-mix(in srgb, var(--tokenleilor-blue) 31%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 54% 48% at 84% 12%,
+      color-mix(in srgb, var(--tokenleilor-cyan) 22%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 46% 38% at 48% 88%,
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      transparent 74%
+    );
+  opacity: 0.72;
+}
+
+.dark body[data-tokenleilor-ui] .tokenleilor-hero-ambient {
+  opacity: 0.46;
+}
+
+body[data-tokenleilor-ui] .tokenleilor-hero-ambient::after {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 48%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--border) 48%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 4.5rem 4.5rem;
+  mask-image: radial-gradient(
+    ellipse 72% 58% at 50% 26%,
+    black 12%,
+    transparent 84%
+  );
+  content: '';
+  opacity: 0.45;
+}
+
+body[data-tokenleilor-ui] .tokenleilor-eyebrow {
+  border-color: color-mix(in srgb, var(--primary) 32%, transparent);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 46%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-gradient-text {
+  background: linear-gradient(100deg, #2f7df4 0%, #13c8c2 46%, #78aaff 100%);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body[data-tokenleilor-ui] .tokenleilor-app-chip {
+  border-color: var(--tokenleilor-specular);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, white 10%, transparent),
+      transparent
+    ),
+    var(--tokenleilor-glass-soft);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 38%, transparent);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-app-chip:hover {
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+  transform: translateY(-1px);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-hero-terminal,
+body[data-tokenleilor-ui] .glass-morphism {
+  border-color: var(--tokenleilor-specular);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, white 12%, transparent),
+      transparent 48%
+    ),
+    var(--tokenleilor-glass);
+  box-shadow: var(--tokenleilor-shadow);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-public-shell footer {
+  border-top-color: var(--tokenleilor-hairline);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--background) 78%, transparent)
+  );
+}
+
+/* Authentication */
+body[data-tokenleilor-ui] .tokenleilor-auth-shell {
+  background:
+    radial-gradient(
+      36rem 32rem at 18% 18%,
+      color-mix(in srgb, var(--tokenleilor-blue) 22%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      32rem 30rem at 84% 78%,
+      color-mix(in srgb, var(--tokenleilor-cyan) 16%, transparent),
+      transparent 70%
+    );
+}
+
+body[data-tokenleilor-ui] .tokenleilor-auth-shell::before,
+body[data-tokenleilor-ui] .tokenleilor-auth-shell::after {
+  position: absolute;
+  width: clamp(11rem, 24vw, 20rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+  border-radius: 38% 62% 54% 46% / 44% 40% 60% 56%;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  content: '';
+  filter: blur(1px);
+  pointer-events: none;
+  transform: rotate(18deg);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-auth-shell::before {
+  top: 8%;
+  right: -8rem;
+}
+
+body[data-tokenleilor-ui] .tokenleilor-auth-shell::after {
+  bottom: 4%;
+  left: -7rem;
+  border-color: color-mix(in srgb, var(--tokenleilor-cyan) 18%, transparent);
+  background: color-mix(in srgb, var(--tokenleilor-cyan) 7%, transparent);
+  transform: rotate(-22deg);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-auth-brand {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--tokenleilor-specular);
+  border-radius: 1rem;
+  background: var(--tokenleilor-glass-soft);
+  box-shadow: var(--tokenleilor-shadow-soft);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-auth-card {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--tokenleilor-specular);
+  border-radius: clamp(1.5rem, 3vw, 2rem);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, white 16%, transparent),
+      transparent 48%
+    ),
+    var(--tokenleilor-glass);
+  box-shadow: var(--tokenleilor-shadow);
+}
+
+/* Shared component materials */
+body[data-tokenleilor-ui] [data-slot='card'] {
+  border: 1px solid var(--tokenleilor-specular);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, white 10%, transparent),
+      transparent 52%
+    ),
+    var(--tokenleilor-glass);
+  box-shadow: var(--tokenleilor-shadow-soft);
+}
+
+body[data-tokenleilor-ui] [data-slot='card-footer'],
+body[data-tokenleilor-ui] [data-slot='dialog-footer'],
+body[data-tokenleilor-ui] [data-slot='alert-dialog-footer'] {
+  border-color: var(--tokenleilor-hairline);
+  background: color-mix(in srgb, var(--muted) 62%, transparent);
+}
+
+body[data-tokenleilor-ui] [data-slot='button'] {
+  border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 22%, transparent);
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+body[data-tokenleilor-ui] [data-slot='button']:not(:disabled):hover {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 28%, transparent),
+    0 8px 18px -14px color-mix(in srgb, var(--primary) 58%, transparent);
+}
+
+body[data-tokenleilor-ui] [data-slot='input'],
+body[data-tokenleilor-ui] [data-slot='input-group'],
+body[data-tokenleilor-ui] [data-slot='select-trigger'],
+body[data-tokenleilor-ui] [data-slot='native-select'],
+body[data-tokenleilor-ui] [data-slot='combobox-trigger'],
+body[data-tokenleilor-ui] textarea {
+  min-height: 2.5rem;
+  border-color: color-mix(in srgb, var(--input) 82%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--background) 56%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 18%, transparent);
+}
+
+body[data-tokenleilor-ui] [data-slot='input']:focus-visible,
+body[data-tokenleilor-ui] [data-slot='select-trigger']:focus-visible,
+body[data-tokenleilor-ui] [data-slot='native-select']:focus-visible,
+body[data-tokenleilor-ui] [data-slot='combobox-trigger']:focus-visible,
+body[data-tokenleilor-ui] textarea:focus-visible {
+  border-color: color-mix(in srgb, var(--ring) 74%, white);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 24%, transparent);
+}
+
+body[data-tokenleilor-ui] [data-slot='dialog-overlay'],
+body[data-tokenleilor-ui] [data-slot='alert-dialog-overlay'],
+body[data-tokenleilor-ui] [data-slot='sheet-overlay'],
+body[data-tokenleilor-ui] [data-slot='drawer-overlay'] {
+  background: color-mix(in srgb, var(--tokenleilor-deep-blue) 38%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+body[data-tokenleilor-ui] [data-slot='dialog-content'],
+body[data-tokenleilor-ui] [data-slot='alert-dialog-content'],
+body[data-tokenleilor-ui] [data-slot='sheet-content'],
+body[data-tokenleilor-ui] [data-slot='drawer-content'],
+body[data-tokenleilor-ui] [data-slot='popover-content'],
+body[data-tokenleilor-ui] [data-slot='hover-card-content'],
+body[data-tokenleilor-ui] [data-slot='dropdown-menu-content'],
+body[data-tokenleilor-ui] [data-slot='context-menu-content'],
+body[data-tokenleilor-ui] [data-slot='menubar-content'],
+body[data-tokenleilor-ui] [data-slot='select-content'],
+body[data-tokenleilor-ui] [data-slot='combobox-content'] {
+  border: 1px solid var(--tokenleilor-specular);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, white 12%, transparent),
+      transparent 48%
+    ),
+    var(--tokenleilor-glass-strong);
+  box-shadow: var(--tokenleilor-shadow);
+}
+
+body[data-tokenleilor-ui] [data-slot='table-container'] {
+  border: 1px solid var(--tokenleilor-specular);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--card) 64%, transparent);
+  box-shadow: var(--tokenleilor-shadow-soft);
+}
+
+body[data-tokenleilor-ui] [data-slot='table-header'] {
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+body[data-tokenleilor-ui] [data-slot='table-row'] {
+  border-color: var(--tokenleilor-hairline);
+}
+
+body[data-tokenleilor-ui] [data-slot='table-row']:hover {
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+
+body[data-tokenleilor-ui] [data-slot='tabs-list'] {
+  border: 1px solid var(--tokenleilor-specular);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--muted) 58%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 20%, transparent);
+}
+
+body[data-tokenleilor-ui] [data-slot='alert'],
+body[data-tokenleilor-ui] [data-slot='empty'] {
+  border-color: var(--tokenleilor-specular);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--card) 68%, transparent);
+}
+
+/* Authenticated application shell */
+body[data-tokenleilor-ui] .tokenleilor-app-shell {
+  --app-header-height: 3.5rem;
+}
+
+body[data-tokenleilor-ui] .tokenleilor-app-header {
+  border-bottom: 1px solid var(--tokenleilor-hairline);
+  background: var(--tokenleilor-glass-soft);
+  box-shadow: 0 12px 30px -28px rgb(15 23 42 / 70%);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-app-shell [data-slot='sidebar'] {
+  border-color: var(--tokenleilor-hairline);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, white 9%, transparent),
+      transparent 50%
+    ),
+    color-mix(in srgb, var(--sidebar) 78%, transparent);
+}
+
+body[data-tokenleilor-ui] .tokenleilor-app-main {
+  border-top: 1px solid var(--tokenleilor-specular);
+  border-left: 1px solid var(--tokenleilor-specular);
+  border-top-left-radius: 1.5rem;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, white 7%, transparent),
+      transparent 34%
+    ),
+    color-mix(in srgb, var(--background) 72%, transparent);
+  box-shadow:
+    -18px -10px 52px -44px color-mix(in srgb, var(--primary) 42%, transparent),
+    inset 1px 1px 0 color-mix(in srgb, white 14%, transparent);
+}
+
+body[data-tokenleilor-ui]
+  .tokenleilor-app-shell
+  [data-slot='sidebar-menu-button'][data-active='true'] {
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+    0 8px 18px -16px color-mix(in srgb, var(--primary) 58%, transparent);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-tokenleilor-ui] .tokenleilor-public-header nav,
+  body[data-tokenleilor-ui] .tokenleilor-mobile-nav,
+  body[data-tokenleilor-ui] .tokenleilor-auth-brand,
+  body[data-tokenleilor-ui] .tokenleilor-auth-card,
+  body[data-tokenleilor-ui] .tokenleilor-app-header,
+  body[data-tokenleilor-ui] .tokenleilor-app-shell [data-slot='sidebar'],
+  body[data-tokenleilor-ui] [data-slot='dialog-content'],
+  body[data-tokenleilor-ui] [data-slot='alert-dialog-content'],
+  body[data-tokenleilor-ui] [data-slot='sheet-content'],
+  body[data-tokenleilor-ui] [data-slot='drawer-content'],
+  body[data-tokenleilor-ui] [data-slot='popover-content'],
+  body[data-tokenleilor-ui] [data-slot='hover-card-content'],
+  body[data-tokenleilor-ui] [data-slot='dropdown-menu-content'],
+  body[data-tokenleilor-ui] [data-slot='context-menu-content'],
+  body[data-tokenleilor-ui] [data-slot='menubar-content'],
+  body[data-tokenleilor-ui] [data-slot='select-content'],
+  body[data-tokenleilor-ui] [data-slot='combobox-content'] {
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    backdrop-filter: blur(24px) saturate(165%);
+  }
+}
+
+@supports not
+((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-tokenleilor-ui] .tokenleilor-public-header nav,
+  body[data-tokenleilor-ui] .tokenleilor-mobile-nav,
+  body[data-tokenleilor-ui] .tokenleilor-auth-card,
+  body[data-tokenleilor-ui] .tokenleilor-app-header,
+  body[data-tokenleilor-ui] .tokenleilor-app-shell [data-slot='sidebar'],
+  body[data-tokenleilor-ui] [data-slot='dialog-content'],
+  body[data-tokenleilor-ui] [data-slot='popover-content'],
+  body[data-tokenleilor-ui] [data-slot='dropdown-menu-content'] {
+    background-color: var(--card);
+  }
+}
+
+@media (max-width: 767px) {
+  body[data-tokenleilor-ui] .tokenleilor-public-header > div {
+    padding-top: 0.5rem;
+  }
+
+  body[data-tokenleilor-ui] .tokenleilor-public-header nav {
+    min-height: 3.25rem;
+    border-radius: 1.1rem;
+  }
+
+  body[data-tokenleilor-ui] .tokenleilor-auth-card {
+    border-radius: 1.5rem;
+  }
+
+  body[data-tokenleilor-ui] .tokenleilor-app-main {
+    border-left: 0;
+    border-top-left-radius: 1.1rem;
+    border-top-right-radius: 1.1rem;
+  }
+
+  body[data-tokenleilor-ui] [data-slot='button'],
+  body[data-tokenleilor-ui] [data-slot='input'],
+  body[data-tokenleilor-ui] [data-slot='select-trigger'],
+  body[data-tokenleilor-ui] [data-slot='native-select'],
+  body[data-tokenleilor-ui] [data-slot='combobox-trigger'] {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-tokenleilor-ui],
+  body[data-tokenleilor-ui] *,
+  body[data-tokenleilor-ui] *::before,
+  body[data-tokenleilor-ui] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  body[data-tokenleilor-ui] .tokenleilor-app-chip:hover,
+  body[data-tokenleilor-ui] .tokenleilor-public-header nav > div > a::after {
+    transform: none;
+  }
+}

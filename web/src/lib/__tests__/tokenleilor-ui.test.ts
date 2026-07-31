@@ -16,8 +16,23 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-export type AboutResponse = {
-  success: boolean
-  message: string
-  data?: string
-}
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+
+import { installTokenleilorUI } from '../tokenleilor-ui'
+
+describe('Tokenleilor visual system activation', () => {
+  test('marks the document body before the application renders', () => {
+    const attributes = new Map<string, string>()
+
+    installTokenleilorUI({
+      body: {
+        setAttribute(name, value) {
+          attributes.set(name, value)
+        },
+      },
+    })
+
+    assert.equal(attributes.get('data-tokenleilor-ui'), '')
+  })
+})

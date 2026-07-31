@@ -426,10 +426,15 @@ For commercial licensing, please contact support@quantumnous.com
  *   - `anthropic`: warm cream surfaces are a brand choice, NOT a primary-mix
  *     derivation (the Anthropic system deliberately uses warm neutrals for
  *     cards/borders rather than tinting them with the clay accent).
- *   - `simple-large`: keeps intentionally neutral, high-contrast surfaces. */
+ *   - `simple-large`: keeps intentionally neutral, high-contrast surfaces.
+ *   - `tokengate`: warm cream surfaces paired with a blue primary. Deriving
+ *     cards and borders from the primary would tint the whole canvas blue and
+ *     lose the warmth the palette exists for. */
 [data-theme-preset]:not([data-theme-preset='default']):not(
   [data-theme-preset='anthropic']
-):not([data-theme-preset='simple-large']) {
+):not([data-theme-preset='tokengate']):not(
+  [data-theme-preset='simple-large']
+) {
   --card: color-mix(in oklch, var(--primary) 3%, var(--background));
   --popover: color-mix(in oklch, var(--primary) 5%, var(--background));
   --muted: color-mix(in oklch, var(--primary) 7%, var(--background));
@@ -454,7 +459,9 @@ For commercial licensing, please contact support@quantumnous.com
 .dark
   [data-theme-preset]:not([data-theme-preset='default']):not(
     [data-theme-preset='anthropic']
-  ):not([data-theme-preset='simple-large']) {
+  ):not([data-theme-preset='tokengate']):not(
+    [data-theme-preset='simple-large']
+  ) {
   --card: color-mix(in oklch, var(--primary) 8%, var(--background));
   --popover: color-mix(in oklch, var(--primary) 12%, var(--background));
   --muted: color-mix(in oklch, var(--primary) 12%, var(--background));
@@ -738,5 +745,162 @@ For commercial licensing, please contact support@quantumnous.com
     max-width: var(--max-content-width, 1280px);
     margin-inline: auto;
     width: 100%;
+  }
+}
+
+/* ── tokengate ────────────────────────────────────────────────────────────
+ * Cloud Design + iOS Glass: warm cream canvas and warm ink (the Claude
+ * family), blue as the single interactive colour, clay/coral reserved for
+ * emphasis. Shared with the tokengate operator console — the same token
+ * values are implemented in internal/console/web/style.css, and the contract
+ * is written down in docs/DESIGN-TOKENS.md.
+ *
+ * Colours are hex rather than oklch on purpose. These exact values are shared
+ * with a second codebase; hand-converting them to oklch here would let the two
+ * surfaces drift apart by a hair, which is precisely what a shared token set
+ * exists to prevent. color-mix(in oklch, …) accepts hex, so nothing is lost. */
+[data-theme-preset='tokengate'] {
+  /* Canvas + ink */
+  --background: #faf9f7;
+  --foreground: #2b2724;
+
+  /* Warm-neutral surface ladder: canvas → card → popover */
+  --card: #ffffff;
+  --card-foreground: #2b2724;
+  --popover: #f5f3ef;
+  --popover-foreground: #2b2724;
+
+  /* Blue is the primary: buttons, links, focus. */
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+
+  --secondary: #ebe7e0;
+  --secondary-foreground: #2b2724;
+
+  --muted: #f5f3ef;
+  --muted-foreground: #8c8378;
+
+  /* Coral is punctuation, never a second primary. */
+  --accent: #c15f3c;
+  --accent-foreground: #ffffff;
+
+  --destructive: #b4232d;
+  --destructive-foreground: #ffffff;
+  --success: #0f8a68;
+  --success-foreground: #ffffff;
+  --warning: #9a6212;
+  --warning-foreground: #ffffff;
+  --info: #2563eb;
+  --info-foreground: #ffffff;
+  --neutral: #8c8378;
+  --neutral-foreground: #2b2724;
+
+  /* Hairlines stay warm grey — a blue-tinted border would cool the canvas. */
+  --border: #ebe7e0;
+  --input: #ddd7cc;
+  --ring: #2563eb;
+
+  --chart-1: #2563eb;
+  --chart-2: #0f8a68;
+  --chart-3: #c15f3c;
+  --chart-4: #9a6212;
+  --chart-5: #60a5fa;
+
+  --sidebar: #f5f3ef;
+  --sidebar-foreground: #2b2724;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ebe7e0;
+  --sidebar-accent-foreground: #2b2724;
+  --sidebar-border: #ebe7e0;
+  --sidebar-ring: #2563eb;
+
+  --skeleton-base: #ebe7e0;
+  --skeleton-highlight: #f5f3ef;
+
+  --radius: 0.875rem; /* 14px */
+}
+
+.dark [data-theme-preset='tokengate'] {
+  /* Warm dark, not blue-grey, so it stays the same family as the cream light
+   * theme. Blue lifts to the 400 step to hold contrast on a dark canvas. */
+  --background: #1a1815;
+  --foreground: #f2efea;
+
+  --card: #221f1b;
+  --card-foreground: #f2efea;
+  --popover: #2c2823;
+  --popover-foreground: #f2efea;
+
+  --primary: #60a5fa;
+  --primary-foreground: #10192e;
+
+  --secondary: #2c2823;
+  --secondary-foreground: #f2efea;
+
+  --muted: #221f1b;
+  --muted-foreground: #a49a8e;
+
+  --accent: #e08260;
+  --accent-foreground: #1a1815;
+
+  --destructive: #f0888f;
+  --destructive-foreground: #1a1815;
+  --success: #4ec9a7;
+  --success-foreground: #10231d;
+  --warning: #e0a458;
+  --warning-foreground: #1a1815;
+  --info: #60a5fa;
+  --info-foreground: #10192e;
+  --neutral: #a49a8e;
+  --neutral-foreground: #f2efea;
+
+  --border: #3a352e;
+  --input: #3a352e;
+  --ring: #60a5fa;
+
+  --chart-1: #60a5fa;
+  --chart-2: #4ec9a7;
+  --chart-3: #e08260;
+  --chart-4: #e0a458;
+  --chart-5: #2563eb;
+
+  --sidebar: #221f1b;
+  --sidebar-foreground: #f2efea;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #10192e;
+  --sidebar-accent: #2c2823;
+  --sidebar-accent-foreground: #f2efea;
+  --sidebar-border: #3a352e;
+  --sidebar-ring: #60a5fa;
+
+  --skeleton-base: #2c2823;
+  --skeleton-highlight: #3a352e;
+}
+
+/* Glass. Cards, popovers and the sidebar float over a soft ambient field
+ * rather than sitting flat on it. Applied only under this preset so no other
+ * theme inherits the treatment.
+ *
+ * `color-mix` with a transparent second operand is how the opaque tokens above
+ * become translucent without maintaining a parallel set of rgba() values. */
+[data-theme-preset='tokengate'] body,
+body[data-theme-preset='tokengate'] {
+  background-image:
+    radial-gradient(60rem 40rem at 12% -10%, color-mix(in srgb, #2563eb 11%, transparent), transparent 60%),
+    radial-gradient(48rem 36rem at 105% 8%, color-mix(in srgb, #c15f3c 10%, transparent), transparent 62%),
+    radial-gradient(52rem 40rem at 50% 115%, color-mix(in srgb, #2563eb 7%, transparent), transparent 60%);
+  background-attachment: fixed;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme-preset='tokengate'] [data-slot='card'],
+  [data-theme-preset='tokengate'] [data-slot='popover-content'],
+  [data-theme-preset='tokengate'] [data-slot='dropdown-menu-content'],
+  [data-theme-preset='tokengate'] [data-slot='dialog-content'],
+  [data-theme-preset='tokengate'] [data-slot='sidebar'] {
+    background-color: color-mix(in srgb, var(--card) 74%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
   }
 }

@@ -38,6 +38,16 @@ export const THEME_PRESETS = [
     swatches: ['oklch(0.984 0.005 95)', 'oklch(0.685 0.142 38)'],
   },
   {
+    // tokengate: Cloud Design + iOS Glass. Warm cream canvas and warm ink from
+    // the Claude family, blue as the single interactive colour, clay/coral kept
+    // for emphasis. Shares one token set with the tokengate operator console —
+    // see docs/DESIGN-TOKENS.md in the tokenSite repository.
+    // Swatches preview canvas → blue primary.
+    value: 'tokengate',
+    name: 'TokenGate',
+    swatches: ['oklch(0.983 0.003 90)', 'oklch(0.546 0.215 262)'],
+  },
+  {
     value: 'simple-large',
     name: 'Simple Large-font',
     swatches: ['oklch(0.15 0 0)', 'oklch(0.99 0 0)'],
@@ -116,8 +126,13 @@ export type ThemeCustomization = {
 }
 
 export const DEFAULT_THEME_CUSTOMIZATION: ThemeCustomization = {
-  preset: 'default',
+  // Ships the tokengate palette as the out-of-the-box look, so the aggregator
+  // console and the tokengate operator console read as one product rather than
+  // two unrelated admin UIs. Every other preset remains selectable, and
+  // reverting is a one-word change back to 'default'.
+  preset: 'tokengate',
   font: 'default',
+  // 'default' defers to the preset's own --radius hint (0.875rem / 14px here).
   radius: 'default',
   scale: 'default',
   contentLayout: 'full',

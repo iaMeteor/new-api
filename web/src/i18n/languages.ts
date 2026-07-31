@@ -63,15 +63,15 @@ export function normalizeInterfaceLanguage(value?: string | null): string {
 export function convertDetectedLanguage(value: string): string {
   const lower = value.trim().replaceAll('_', '-').toLowerCase()
   if (!lower.startsWith('zh')) return value
-  if (
-    lower === 'zh-tw' ||
-    lower === 'zh-hk' ||
-    lower === 'zh-mo' ||
-    lower.startsWith('zh-hant')
-  ) {
-    return 'zhTW'
-  }
-  return 'zhCN'
+  if (lower === 'zhcn') return 'zhCN'
+  if (lower === 'zhtw') return 'zhTW'
+  return 'zhTW'
+}
+
+export function isSimplifiedChineseLocale(
+  value?: string | null
+): value is 'zhCN' {
+  return value === 'zhCN'
 }
 
 /**

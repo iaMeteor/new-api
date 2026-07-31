@@ -17,12 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate, useRouter } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { isStaleAssetError } from '@/lib/stale-asset-recovery'
 import { cn } from '@/lib/utils'
 
-const FEEDBACK_URL = 'https://github.com/QuantumNous/new-api/issues'
+const STALE_ASSET_RECOVERY_KEY = 'tokenleilor:stale-asset-recovery'
+const STALE_ASSET_RECOVERY_WINDOW_MS = 30_000
 
 type GeneralErrorProps = React.HTMLAttributes<HTMLDivElement> & {
   minimal?: boolean
@@ -46,29 +49,60 @@ export function GeneralError({
   const navigate = useNavigate()
   const { history } = useRouter()
   const status = getHttpStatus(error)
+  const isStaleAsset = isStaleAssetError(error)
   const isRateLimited = status === 429
-  const title = isRateLimited
-    ? t('Too many requests')
-    : `${t('Oops! Something went wrong')} ${`:')`}`
-  const description = isRateLimited
-    ? t('Please wait a moment before trying again.')
-    : t('Please try again later.')
+
+  useEffect(() => {
+    if (!isStaleAsset) return
+
+    try {
+      const now = Date.now()
+      const href = window.location.href
+      const previous = JSON.parse(
+        window.sessionStorage.getItem(STALE_ASSET_RECOVERY_KEY) || 'null'
+      ) as { href?: string; attemptedAt?: number } | null
+      const attemptedRecently =
+        previous?.href === href &&
+        typeof previous.attemptedAt === 'number' &&
+        now - previous.attemptedAt < STALE_ASSET_RECOVERY_WINDOW_MS
+
+      if (attemptedRecently) return
+
+      window.sessionStorage.setItem(
+        STALE_ASSET_RECOVERY_KEY,
+        JSON.stringify({ href, attemptedAt: now })
+      )
+      window.location.reload()
+    } catch {
+      // Avoid a reload loop when session storage is unavailable.
+    }
+  }, [isStaleAsset])
+
+  let title = `${t('Oops! Something went wrong')} ${`:')`}`
+  let description = t('Please try again later.')
+  if (isStaleAsset) {
+    title = t('tokenleilor.error.updateTitle')
+    description = t('tokenleilor.error.updateDescription')
+  } else if (isRateLimited) {
+    title = t('Too many requests')
+    description = t('Please wait a moment before trying again.')
+  }
 
   return (
     <div className={cn('h-svh w-full', className)}>
       <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
         {!minimal && (
           <h1 className='text-[7rem] leading-tight font-bold'>
-            {status ?? 500}
+            {isStaleAsset ? 503 : (status ?? 500)}
           </h1>
         )}
         <span className='font-medium'>{title}</span>
         <p className='text-muted-foreground text-center'>
           {t('We apologize for the inconvenience.')} <br /> {description}
         </p>
-        {!minimal && (
+        {!minimal && !isStaleAsset && (
           <p className='text-muted-foreground text-center text-sm'>
-            {t('If this keeps happening, please report it on GitHub Issues.')}
+            {t('tokenleilor.error.supportHint')}
           </p>
         )}
         {!minimal && (
@@ -76,18 +110,14 @@ export function GeneralError({
             <Button variant='outline' onClick={() => history.go(-1)}>
               {t('Go Back')}
             </Button>
-            <Button
-              variant='outline'
-              render={
-                <a
-                  href={FEEDBACK_URL}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                />
-              }
-            >
-              {t('Report an issue')}
-            </Button>
+            {isStaleAsset && (
+              <Button
+                variant='outline'
+                onClick={() => window.location.reload()}
+              >
+                {t('Refresh')}
+              </Button>
+            )}
             <Button onClick={() => navigate({ to: '/' })}>
               {t('Back to Home')}
             </Button>

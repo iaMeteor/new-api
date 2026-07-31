@@ -18,7 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { getStatus } from '@/lib/api'
 
-export type ModuleAccess = { enabled: boolean; requireAuth: boolean }
+export type ModuleAccess = {
+  enabled: boolean
+  requireAuth: boolean
+  showInNav: boolean
+}
 
 export type HeaderNavModule = 'rankings' | 'pricing'
 
@@ -35,8 +39,8 @@ export type HeaderNavModules = {
 const DEFAULT_HEADER_NAV_MODULES: HeaderNavModules = {
   home: true,
   console: true,
-  pricing: { enabled: true, requireAuth: false },
-  rankings: { enabled: true, requireAuth: false },
+  pricing: { enabled: true, requireAuth: false, showInNav: true },
+  rankings: { enabled: true, requireAuth: false, showInNav: true },
   docs: true,
   about: true,
 }
@@ -81,6 +85,7 @@ function parseAccess(raw: unknown, fallback: ModuleAccess): ModuleAccess {
     return {
       enabled: parseHeaderNavBoolean(raw, fallback.enabled),
       requireAuth: fallback.requireAuth,
+      showInNav: fallback.showInNav,
     }
   }
   if (raw && typeof raw === 'object') {
@@ -88,6 +93,7 @@ function parseAccess(raw: unknown, fallback: ModuleAccess): ModuleAccess {
     return {
       enabled: parseHeaderNavBoolean(r.enabled, fallback.enabled),
       requireAuth: parseHeaderNavBoolean(r.requireAuth, fallback.requireAuth),
+      showInNav: parseHeaderNavBoolean(r.showInNav, fallback.showInNav),
     }
   }
   return { ...fallback }
@@ -173,6 +179,10 @@ export function getModuleAccess(module: HeaderNavModule): ModuleAccess {
   return getModuleAccessFromStatus(getCachedStatus(), module)
 }
 
+export function isHeaderNavModuleVisible(access: ModuleAccess): boolean {
+  return access.enabled && access.showInNav
+}
+
 export async function getFreshModuleAccess(
   module: HeaderNavModule
 ): Promise<ModuleAccess> {
@@ -181,7 +191,7 @@ export async function getFreshModuleAccess(
     cacheStatus(status)
     return getModuleAccessFromStatus(status, module)
   } catch {
-    return { enabled: false, requireAuth: true }
+    return { enabled: false, requireAuth: true, showInNav: false }
   }
 }
 

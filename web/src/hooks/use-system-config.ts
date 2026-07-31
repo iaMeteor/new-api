@@ -17,9 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 
+import { toIntlLocale } from '@/i18n/languages'
 import { DEFAULT_SYSTEM_NAME, DEFAULT_LOGO } from '@/lib/constants'
 import { applyFaviconToDom } from '@/lib/dom-utils'
+import { localizeSystemName } from '@/lib/system-branding'
 import {
   useSystemConfigStore,
   type CurrencyConfig,
@@ -143,6 +146,7 @@ function preloadImage(
  */
 export function useSystemConfig(options: UseSystemConfigOptions = {}) {
   const { autoLoad = false } = options
+  const { t, i18n } = useTranslation()
   const {
     config,
     loading,
@@ -151,6 +155,9 @@ export function useSystemConfig(options: UseSystemConfigOptions = {}) {
     setLoadedLogoUrl,
     setLoading,
   } = useSystemConfigStore()
+  const localizedSystemName = localizeSystemName(config.systemName, t)
+  const documentLanguage =
+    toIntlLocale(i18n.resolvedLanguage ?? i18n.language) ?? 'en'
 
   // Load config from backend
   const loadConfig = useCallback(async () => {
@@ -196,8 +203,19 @@ export function useSystemConfig(options: UseSystemConfigOptions = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.logo, loadedLogoUrl, setLoadedLogoUrl])
 
+  useEffect(() => {
+    if (!loading) {
+      document.title = localizedSystemName
+    }
+  }, [loading, localizedSystemName])
+
+  useEffect(() => {
+    document.documentElement.lang = documentLanguage
+  }, [documentLanguage])
+
   return {
     ...config,
+    systemName: localizedSystemName,
     loading,
     logoLoaded: config.logo === loadedLogoUrl && !!loadedLogoUrl,
   }

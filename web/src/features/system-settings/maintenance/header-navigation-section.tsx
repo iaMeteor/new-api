@@ -55,6 +55,7 @@ const headerNavSchema = z.object({
   pricingRequireAuth: z.boolean(),
   rankingsEnabled: z.boolean(),
   rankingsRequireAuth: z.boolean(),
+  rankingsShowInNav: z.boolean(),
   docs: z.boolean(),
   about: z.boolean(),
 })
@@ -89,6 +90,10 @@ const toFormValues = (config: HeaderNavModulesConfig): HeaderNavFormValues => ({
     config.rankings?.requireAuth === undefined
       ? HEADER_NAV_DEFAULT.rankings.requireAuth
       : Boolean(config.rankings.requireAuth),
+  rankingsShowInNav:
+    config.rankings?.showInNav === undefined
+      ? HEADER_NAV_DEFAULT.rankings.showInNav
+      : Boolean(config.rankings.showInNav),
   docs:
     config.docs === undefined ? HEADER_NAV_DEFAULT.docs : Boolean(config.docs),
   about:
@@ -130,6 +135,7 @@ export function HeaderNavigationSection({
         ...(config.rankings ?? HEADER_NAV_DEFAULT.rankings),
         enabled: values.rankingsEnabled,
         requireAuth: values.rankingsRequireAuth,
+        showInNav: values.rankingsShowInNav,
       },
     }
 
@@ -183,6 +189,11 @@ export function HeaderNavigationSection({
     description: string
     requireAuthTitle: string
     requireAuthDescription: string
+    showInNav?: {
+      key: 'rankingsShowInNav'
+      title: string
+      description: string
+    }
   }> = [
     {
       enabledKey: 'pricingEnabled',
@@ -205,6 +216,13 @@ export function HeaderNavigationSection({
       requireAuthDescription: t(
         'Visitors must authenticate before accessing the rankings page.'
       ),
+      showInNav: {
+        key: 'rankingsShowInNav',
+        title: t('Show in header navigation'),
+        description: t(
+          'Direct /rankings links remain available when this is hidden.'
+        ),
+      },
     },
   ]
 
@@ -266,6 +284,35 @@ export function HeaderNavigationSection({
                     </SettingsSwitchItem>
                   )}
                 />
+
+                {module.showInNav && (
+                  <FormField
+                    control={form.control}
+                    name={module.showInNav.key}
+                    render={({ field }) => (
+                      <SettingsControlChildren>
+                        <SettingsSwitchItem className='py-2'>
+                          <SettingsSwitchContent>
+                            <FormLabel>{module.showInNav?.title}</FormLabel>
+                            <FormDescription>
+                              {module.showInNav?.description}
+                            </FormDescription>
+                          </SettingsSwitchContent>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              disabled={
+                                !form.watch(module.requireAuthDependsOn)
+                              }
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </SettingsSwitchItem>
+                      </SettingsControlChildren>
+                    )}
+                  />
+                )}
 
                 <FormField
                   control={form.control}

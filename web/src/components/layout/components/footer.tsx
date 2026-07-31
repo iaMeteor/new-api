@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { isSimplifiedChineseLocale } from '@/i18n/languages'
 import { cn } from '@/lib/utils'
 
 interface FooterLink {
@@ -47,6 +48,9 @@ const NEW_API_FOOTER_ATTRIBUTION_KEY = [
   'new' + 'api',
   'projectAttributionSuffix',
 ].join('.')
+const NEW_API_SOURCE_CODE_KEY = ['footer', 'new' + 'api', 'sourceCode'].join(
+  '.'
+)
 
 function FooterLinkItem(props: { link: FooterLink }) {
   const { t } = useTranslation()
@@ -137,6 +141,14 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
         {t('New API')}
       </a>
       . {t(NEW_API_FOOTER_ATTRIBUTION_KEY)}
+      <span aria-hidden='true'> · </span>
+      <a
+        href='/tokenleilor-new-api-source.tar.gz'
+        download
+        className='text-foreground/70 hover:text-foreground font-medium transition-colors'
+      >
+        {t(NEW_API_SOURCE_CODE_KEY)}
+      </a>
     </span>
   )
   if (props.inline) {
@@ -146,6 +158,21 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
     <div className='text-muted-foreground/45 text-center text-xs sm:text-right'>
       {content}
     </div>
+  )
+}
+
+function MainlandChinaAccessNotice() {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
+
+  if (!isSimplifiedChineseLocale(language)) {
+    return null
+  }
+
+  return (
+    <p className='text-muted-foreground/60 mt-3 text-center text-xs leading-relaxed'>
+      {t('footer.mainlandChinaAccessNotice')}
+    </p>
   )
 }
 
@@ -241,6 +268,7 @@ export function Footer(props: FooterProps) {
               <ProjectAttribution currentYear={currentYear} inline />
             </div>
           </div>
+          <MainlandChinaAccessNotice />
         </div>
       </footer>
     )
@@ -272,14 +300,14 @@ export function Footer(props: FooterProps) {
           {/* Links columns */}
           {isDemoSiteMode && (
             <div className='grid grid-cols-3 gap-8 md:gap-16'>
-              {displayColumns.map((column, index) => (
-                <div key={index}>
+              {displayColumns.map((column) => (
+                <div key={column.title}>
                   <p className='text-muted-foreground/50 mb-3 text-xs font-medium tracking-wider uppercase'>
                     {t(column.title)}
                   </p>
                   <ul className='space-y-2.5'>
-                    {column.links.map((link, linkIndex) => (
-                      <li key={linkIndex}>
+                    {column.links.map((link) => (
+                      <li key={`${link.href}-${link.text}`}>
                         <FooterLinkItem link={link} />
                       </li>
                     ))}
@@ -302,6 +330,7 @@ export function Footer(props: FooterProps) {
           </div>
           <ProjectAttribution currentYear={currentYear} />
         </div>
+        <MainlandChinaAccessNotice />
       </div>
     </footer>
   )
