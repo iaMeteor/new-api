@@ -1,13 +1,69 @@
 package controller
 
 import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/gin-gonic/gin"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestWaffoPancakeWebhookDoesNotLogSignatureOrBody(t *testing.T) {
+	confirmPaymentComplianceForTest(t)
+	originalMerchantID := setting.WaffoPancakeMerchantID
+	originalPrivateKey := setting.WaffoPancakePrivateKey
+	originalProductID := setting.WaffoPancakeProductID
+	t.Cleanup(func() {
+		setting.WaffoPancakeMerchantID = originalMerchantID
+		setting.WaffoPancakePrivateKey = originalPrivateKey
+		setting.WaffoPancakeProductID = originalProductID
+	})
+	setting.WaffoPancakeMerchantID = "merchant"
+	setting.WaffoPancakePrivateKey = "private"
+	setting.WaffoPancakeProductID = "product"
+
+	var captured bytes.Buffer
+	common.LogWriterMu.Lock()
+	originalWriter := gin.DefaultWriter
+	originalErrorWriter := gin.DefaultErrorWriter
+	gin.DefaultWriter = &captured
+	gin.DefaultErrorWriter = &captured
+	common.LogWriterMu.Unlock()
+	t.Cleanup(func() {
+		common.LogWriterMu.Lock()
+		gin.DefaultWriter = originalWriter
+		gin.DefaultErrorWriter = originalErrorWriter
+		common.LogWriterMu.Unlock()
+	})
+
+	const bodySentinel = "waffo-body-secret"
+	const signatureSentinel = "waffo-signature-secret"
+	recorder := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(recorder)
+	c.Params = gin.Params{{Key: "env", Value: "prod"}}
+	c.Request = httptest.NewRequest(
+		http.MethodPost,
+		"/api/waffo-pancake/webhook/prod",
+		strings.NewReader(`{"sensitive":"`+bodySentinel+`"}`),
+	)
+	c.Request.Header.Set("X-Waffo-Signature", signatureSentinel)
+
+	WaffoPancakeWebhook(c)
+
+	require.Equal(t, http.StatusUnauthorized, recorder.Code)
+	logs := captured.String()
+	assert.NotContains(t, logs, bodySentinel)
+	assert.NotContains(t, logs, signatureSentinel)
+	assert.Contains(t, logs, "body_bytes=")
+	assert.Contains(t, logs, "signature_present=true")
+}
 
 func TestFormatWaffoPancakeAmount_UsesDisplayPriceString(t *testing.T) {
 	testCases := []struct {
