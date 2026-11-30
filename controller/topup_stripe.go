@@ -160,13 +160,16 @@ func StripeWebhook(c *gin.Context) {
 	}
 
 	signature := c.GetHeader("Stripe-Signature")
-	logger.LogInfo(ctx, fmt.Sprintf("Stripe webhook 收到请求 path=%q client_ip=%s signature=%q body=%q", c.Request.RequestURI, c.ClientIP(), signature, string(payload)))
+	logger.LogInfo(ctx, fmt.Sprintf(
+		"Stripe webhook 收到请求 path=%q client_ip=%s body_bytes=%d signature_present=%t",
+		c.Request.URL.Path, c.ClientIP(), len(payload), strings.TrimSpace(signature) != "",
+	))
 	event, err := webhook.ConstructEventWithOptions(payload, signature, setting.StripeWebhookSecret, webhook.ConstructEventOptions{
 		IgnoreAPIVersionMismatch: true,
 	})
 
 	if err != nil {
-		logger.LogWarn(ctx, fmt.Sprintf("Stripe webhook 验签失败 path=%q client_ip=%s error=%q", c.Request.RequestURI, c.ClientIP(), err.Error()))
+		logger.LogWarn(ctx, fmt.Sprintf("Stripe webhook 验签失败 path=%q client_ip=%s body_bytes=%d signature_present=%t error=%q", c.Request.URL.Path, c.ClientIP(), len(payload), strings.TrimSpace(signature) != "", err.Error()))
 		c.AbortWithStatus(http.StatusBadRequest)
 		return
 	}
