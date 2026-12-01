@@ -450,11 +450,18 @@ func WaffoPancakeWebhook(c *gin.Context) {
 	}
 
 	signature := c.GetHeader("X-Waffo-Signature")
-	logger.LogInfo(c.Request.Context(), fmt.Sprintf("Waffo Pancake webhook 收到请求 path=%q client_ip=%s signature=%q body=%q", c.Request.RequestURI, c.ClientIP(), signature, string(bodyBytes)))
+	signaturePresent := strings.TrimSpace(signature) != ""
+	logger.LogInfo(c.Request.Context(), fmt.Sprintf(
+		"Waffo Pancake webhook 收到请求 path=%q client_ip=%s body_bytes=%d signature_present=%t",
+		c.Request.RequestURI, c.ClientIP(), len(bodyBytes), signaturePresent,
+	))
 
 	event, err := service.VerifyConfiguredWaffoPancakeWebhook(string(bodyBytes), signature)
 	if err != nil {
-		logger.LogWarn(c.Request.Context(), fmt.Sprintf("Waffo Pancake webhook 验签失败 path=%q client_ip=%s signature=%q body=%q error=%q", c.Request.RequestURI, c.ClientIP(), signature, string(bodyBytes), err.Error()))
+		logger.LogWarn(c.Request.Context(), fmt.Sprintf(
+			"Waffo Pancake webhook 验签失败 path=%q client_ip=%s body_bytes=%d signature_present=%t error=%q",
+			c.Request.RequestURI, c.ClientIP(), len(bodyBytes), signaturePresent, err.Error(),
+		))
 		c.String(http.StatusUnauthorized, "invalid signature")
 		return
 	}
@@ -483,8 +490,8 @@ func WaffoPancakeWebhook(c *gin.Context) {
 		tradeNo, err := service.ResolveWaffoPancakeSubscriptionTradeNo(event)
 		if err != nil {
 			logger.LogError(c.Request.Context(), fmt.Sprintf(
-				"Waffo Pancake webhook 订阅订单解析失败 event_id=%s order_id=%s buyer_identity=%q client_ip=%s error=%q",
-				event.ID, event.Data.OrderID, event.Data.MerchantProvidedBuyerIdentity, c.ClientIP(), err.Error(),
+				"Waffo Pancake webhook 订阅订单解析失败 event_id=%s order_id=%s client_ip=%s error=%q",
+				event.ID, event.Data.OrderID, c.ClientIP(), err.Error(),
 			))
 			c.String(http.StatusOK, "OK")
 			return
@@ -507,8 +514,8 @@ func WaffoPancakeWebhook(c *gin.Context) {
 		// mismatch — both warrant human attention. 200 OK so Waffo doesn't
 		// retry a permanently-unresolvable webhook.
 		logger.LogError(c.Request.Context(), fmt.Sprintf(
-			"Waffo Pancake webhook 订单解析失败 event_id=%s order_id=%s buyer_identity=%q client_ip=%s error=%q",
-			event.ID, event.Data.OrderID, event.Data.MerchantProvidedBuyerIdentity, c.ClientIP(), err.Error(),
+			"Waffo Pancake webhook 订单解析失败 event_id=%s order_id=%s client_ip=%s error=%q",
+			event.ID, event.Data.OrderID, c.ClientIP(), err.Error(),
 		))
 		c.String(http.StatusOK, "OK")
 		return
